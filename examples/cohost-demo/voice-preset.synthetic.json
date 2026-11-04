@@ -1,0 +1,12 @@
+{
+ "schema": "voice-preset/1",
+ "name": "synthetic demo voice",
+ "_note": "Synthetic: no reference audio ships with the toolkit. A real preset names the host's own approved recording and its hash.",
+ "reference": {
+  "file": "reference.wav",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+  "text": "ఇది ఒక నమూనా వాక్యం"
+ },
+ "speed": 1.1,
+ "seed": 7
+}

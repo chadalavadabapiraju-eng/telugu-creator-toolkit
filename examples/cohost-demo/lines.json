@@ -1,0 +1,20 @@
+{
+ "segment": "demo",
+ "lines": [
+  {
+   "id": "t1a",
+   "kind": "telugu",
+   "text": "మంచి ప్రశ్న"
+  },
+  {
+   "id": "t1b",
+   "kind": "english",
+   "clip": "clips/answer.mp4"
+  },
+  {
+   "id": "t2a",
+   "kind": "silent",
+   "clip": "clips/nod.mp4"
+  }
+ ]
+}

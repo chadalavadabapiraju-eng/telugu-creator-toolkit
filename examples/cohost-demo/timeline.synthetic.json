@@ -1,0 +1,89 @@
+{
+ "_note": "Synthetic demo timeline (invented words). In the private editor this is the long video's canonical timeline.",
+ "fps": 30,
+ "totalContentFrames": 300,
+ "totalDurationFrames": 300,
+ "totalContentSeconds": 10,
+ "totalDurationSeconds": 10,
+ "segments": [],
+ "broll": [],
+ "captionWords": [
+  {
+   "text": "ఈ",
+   "timelineStartFrame": 0,
+   "timelineEndFrame": 12,
+   "timelineStart": 0,
+   "timelineEnd": 0.4
+  },
+  {
+   "text": "రోజు",
+   "timelineStartFrame": 12,
+   "timelineEndFrame": 30,
+   "timelineStart": 0.4,
+   "timelineEnd": 1
+  },
+  {
+   "text": "ఒక",
+   "timelineStartFrame": 30,
+   "timelineEndFrame": 42,
+   "timelineStart": 1,
+   "timelineEnd": 1.4
+  },
+  {
+   "text": "ప్రశ్న",
+   "timelineStartFrame": 42,
+   "timelineEndFrame": 66,
+   "timelineStart": 1.4,
+   "timelineEnd": 2.2
+  },
+  {
+   "text": "చిన్న",
+   "timelineStartFrame": 90,
+   "timelineEndFrame": 108,
+   "timelineStart": 3,
+   "timelineEnd": 3.6
+  },
+  {
+   "text": "పని",
+   "timelineStartFrame": 108,
+   "timelineEndFrame": 126,
+   "timelineStart": 3.6,
+   "timelineEnd": 4.2
+  },
+  {
+   "text": "పెద్ద",
+   "timelineStartFrame": 126,
+   "timelineEndFrame": 144,
+   "timelineStart": 4.2,
+   "timelineEnd": 4.8
+  },
+  {
+   "text": "ఫలితం",
+   "timelineStartFrame": 144,
+   "timelineEndFrame": 174,
+   "timelineStart": 4.8,
+   "timelineEnd": 5.8
+  },
+  {
+   "text": "ఇంకా",
+   "timelineStartFrame": 190,
+   "timelineEndFrame": 210,
+   "timelineStart": 6.333333,
+   "timelineEnd": 7
+  },
+  {
+   "text": "నేర్చుకుందాం",
+   "timelineStartFrame": 210,
+   "timelineEndFrame": 250,
+   "timelineStart": 7,
+   "timelineEnd": 8.333333
+  },
+  {
+   "text": "సరేనా",
+   "timelineStartFrame": 244,
+   "timelineEndFrame": 290,
+   "timelineStart": 8.133333,
+   "timelineEnd": 9.666667
+  }
+ ]
+}

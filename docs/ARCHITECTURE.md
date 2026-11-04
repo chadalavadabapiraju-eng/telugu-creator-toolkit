@@ -7,7 +7,9 @@ for editorial decisions. The first completed episode produced a 15-minute-26-sec
 17 story B-roll moments and an upload kit. This case study explains the architecture, measured results, failures and
 remaining release work.
 
-**Scope:** used to produce one complete episode. Repeatability across fresh recordings is not yet proven.
+**Scope:** sections 1–4 are the October 2026 case study of episode 1 (the v0.1 release). The v0.2 additions (AI co-host
+planning, rows 15–16) come from episodes 2 and 3; by 4 Nov 2026 the private workflow had produced three episodes, but its
+code changed during each one, so running unchanged on a fresh recording is not yet shown.
 
 ---
 
@@ -99,6 +101,8 @@ labels containing English letters and preview clips whose fingerprint changed.
 | 12 | Vertical phone video vs 16:9 YouTube | Framing check: borders, median face position, exact crop with preview pictures | Route chosen from pictures |
 | 13 | Unsafe or misleading topics | Explain-only money topics, no party imagery, official health sources, AI disclosure | Written into the content plan |
 | 14 | Licensing | Original project contributions use MIT; dependencies, models and upstream material keep their own terms | Remotion has a separate licence: https://www.remotion.dev/docs/license |
+| 15 | An AI co-host inside a finished, captioned episode | Insert each AI turn between two burned caption lines (never inside a caption word's timing), derive ONE shifted timeline and SRT, and bind each turn to the hash of the clip the creator approved by listening | Used for 12 AI turns over two episodes in the private editor; the toolkit's synthetic demo shows the plan and the refusal of a changed clip |
+| 16 | AI claims are not facts | A factual claim by the AI co-host needs its source shown on screen (a full evidence card or a shorter source line) and a person's check of that source | Episode 2: 10 AI turns, 4 full evidence cards; episode 3: 2 turns, 2 cards. The toolkit's validator checks only a card's source fields |
 
 ### What did not work
 Illustrated backgrounds behind the presenter, and then real-photo background replacement with light matching, were
@@ -107,9 +111,12 @@ removed.
 
 ## 5. Remaining release work
 - ~~Approval-gate fixes~~ done 22 Oct 2026 (reviewed; end-to-end test on one reel).
-- Prove repeatability on a fresh recording, and complete final playback review.
+- Prove repeatability on a fresh recording: three episodes were produced, but the private code changed during each
+  one. Complete final playback review.
+- v0.2 co-host path: speech generation and lip-sync are not exported (they are not yet portable); the splice and
+  its provenance checks stay in the private editor.
 - Resolve earlier installation and optional-ranker findings in the full workflow.
-- Finish licence documentation and a separate review before the repository goes public.
+- v0.1 went public on 24 Oct 2026 after a separate review; each later release gets its own review of the exported files.
 
 ## 6. Patterns any small AI team can reuse
 1. Separate build, review and approval roles.

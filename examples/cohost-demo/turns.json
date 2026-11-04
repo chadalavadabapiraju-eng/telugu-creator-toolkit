@@ -1,0 +1,41 @@
+{
+ "_note": "Two AI co-host turns. clipSha256 is the hash of the exact clip the host approved by listening; frames is the clip length as declared (the stand-ins are not videos, nothing is measured).",
+ "turns": [
+  {
+   "id": "t1",
+   "afterLine": 0,
+   "afterLineText": "ఈ రోజు ఒక ప్రశ్న",
+   "clip": "clips/t1.stand-in.bin",
+   "clipSha256": "a9101372c409bc944ae147c6353829ddf5d92eca177346a3d9227b4065f2b070",
+   "frames": 90,
+   "captions": [
+    {
+     "text": "మంచి ప్రశ్న",
+     "at": 0,
+     "end": 40
+    },
+    {
+     "text": "ద రియల్ క్వశ్చన్",
+     "meaning": "అసలు ప్రశ్న",
+     "at": 45,
+     "end": 90
+    }
+   ]
+  },
+  {
+   "id": "t2",
+   "afterLine": 1,
+   "afterLineText": "చిన్న పని పెద్ద ఫలితం",
+   "clip": "clips/t2.stand-in.bin",
+   "clipSha256": "fc6d51e254becb835fee8d6a538c86c76afe43f5e5da52465522ac557ea6899f",
+   "frames": 60,
+   "captions": [
+    {
+     "text": "నిజమే",
+     "at": 0,
+     "end": 60
+    }
+   ]
+  }
+ ]
+}

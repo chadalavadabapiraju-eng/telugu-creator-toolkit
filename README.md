@@ -1,18 +1,21 @@
 # telugu-creator-toolkit
 
-> **Status: developer toolkit (v0.1).** These are building blocks extracted from a working editing workflow,
+> **Status: developer toolkit (v0.2).** These are building blocks extracted from a working editing workflow,
 > not a complete install-and-render application. Caption and reel modules run with Node; the video templates are
 > source code that needs your own Remotion project. See "What runs today" below.
 
 AI-assisted tools for Telugu video creators, built around one rule: **AI does the repetitive work, a human approves
 everything that changes meaning or brand.**
 
-Extracted from the workflow behind the Telugu YouTube channel **360 LIFE**, used to produce one complete episode so
-far (a captioned long video, five styled vertical reels, story B-roll, thumbnails and an upload kit). Repeatability
-across fresh recordings is not yet proven.
+Extracted from the private workflow behind the Telugu YouTube channel **360 LIFE**. By 4 Nov 2026 that workflow had
+produced three episodes: three captioned long videos and 12 styled vertical reels (5 + 3 + 4). Each reel's final
+render has an owner approval on record; for the long videos the records hold approvals of the B-roll and evidence-card
+previews, and the creator's final playback is his own check. Two of the episodes include an AI co-host ("Bapi vs AI Bapi": 10 and 2 AI turns) with fact-check
+evidence cards. The private code changed during each episode, so **running unchanged on a new recording is not yet
+shown**. Live conversation is not demonstrated.
 
 📐 **Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** for the agentic architecture (builder / independent reviewer /
-human approver), 14 problems with their solutions and evidence, what did not work, remaining release work and open
+human approver), 16 problems with their solutions and evidence, what did not work, remaining release work and open
 problems for collaborators.
 
 ## What runs today
@@ -27,6 +30,11 @@ problems for collaborators.
 | [`packages/reels`](packages/reels) | **Reel motion planner** (punch-ins, key-word emphasis, whips at real joins, behind-the-host titles) and **pause tightening** that never cuts inside a word | ✅ planning library (tested); no renderer included |
 | [`packages/broll/long-broll-entry.tsx`](packages/broll/long-broll-entry.tsx) | 13 **story B-roll** Remotion templates; each label appears when its word is spoken | 🔜 template source only; not runnable on its own yet |
 | [`packages/publish`](packages/publish) | **Thumbnail / Shorts cover** Remotion templates and an offline person cut-out helper (`cutout.py`) | 🔜 template source only; `cutout.py` needs Python with MediaPipe, OpenCV, NumPy |
+| [`packages/cohost/plan-turns.mjs`](packages/cohost/plan-turns.mjs), [`insert-plan.mjs`](packages/cohost/insert-plan.mjs) | **AI co-host turn planner**: finds where a turn may go between burned caption lines (never inside a caption word's timing), derives one shifted timeline and SRT with the AI captions and a Telugu meaning line; refuses a clip whose hash differs from the one the host approved by listening (clip lengths are taken as given, not measured) | ✅ Node, tested; plans only (no splice) |
+| [`packages/cohost/route-lines.mjs`](packages/cohost/route-lines.mjs) | **Line routing** by language (Telugu TTS + lip-sync / English clip + voice conversion / silent reaction) with listen gates | ✅ plans only; the TTS, lip-sync and voice tools are not included |
+| [`packages/cohost/cohost-props.mjs`](packages/cohost/cohost-props.mjs) | Checks a split-screen co-host plan: no overlaps, captions inside segments and in order, no Latin letters on screen | ✅ (tested) |
+| [`packages/broll/evidence.mjs`](packages/broll/evidence.mjs) | **Evidence card** check: requires a source record (publisher, title, https link, date checked, supporting text) and validates its fields; it does not fetch or verify the source | ✅ (tested) |
+| [`packages/cohost/cohost-entry.tsx`](packages/cohost/cohost-entry.tsx), [`packages/broll/toon-scenes.tsx`](packages/broll/toon-scenes.tsx) | Split-screen / video-call co-host template; code-drawn cartoon story scenes | 🔜 template source only (needs your own Remotion project) |
 | [`skills/`](skills) | Operating procedures for an AI agent (e.g. Claude Code): captions & reel styles, story B-roll, publish kit | 📄 documentation (paths refer to the original workflow) |
 | [`examples/`](examples) | Synthetic sample data only (invented sentences) | ✅ |
 
@@ -45,6 +53,16 @@ node packages/captions/spelling-memory.mjs learn --raw examples/captions/demo-jo
   --overlay examples/captions/source-corrections.synthetic.json --episode demo --memory memory.json
 node packages/captions/spelling-memory.mjs propose --job examples/captions/demo-job --memory memory.json --out proposals.json
 ```
+
+AI co-host planning path on synthetic data (no model, no media, no network):
+
+```bash
+npm run demo:cohost
+```
+
+It routes three invented AI lines, lists where a turn may go (one point is refused because a word is spoken across
+it), plans two approved turns into a shifted timeline and SRT, then shows the same plan refused after one clip is
+changed. Inputs are in [`examples/cohost-demo/`](examples/cohost-demo); the clip files are stand-ins, not videos.
 
 Telugu script scan of the demo job:
 
@@ -65,7 +83,12 @@ must never write into.
 5. **Previews before final renders. Nothing is published automatically.**
 
 ## Known limitations
-- Not an install-and-render application: no video engine, ASR or renderer is included.
+- Not an install-and-render application: no video engine, ASR, renderer, speech generation, lip-sync or voice
+  conversion is included. The co-host path plans turns; the frame-exact splice and its provenance checks stay in the
+  private editor.
+- AI co-host use: label the AI character on screen, use YouTube's altered/synthetic content setting, and say in the
+  description how the face and voice were made. Use only your own voice and likeness, and keep any visible watermark
+  of the video generator.
 - The B-roll and thumbnail templates need your own Remotion project; a runnable demo is planned.
 - Requires Node ≥ 20. Tested only on Windows with Node 24.16.0; other versions and platforms are untested.
 - Correction files bind to the RAW speech-recognition tokens (`transcript_raw.json`). The review page and decisions use
