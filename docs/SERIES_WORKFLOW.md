@@ -56,8 +56,8 @@ highpass=f=100,adeclick=w=55:o=75:t=2,afftdn=nr=40:nf=-28:tn=0,anlmdn=s=0.008:p=
 ```
 It suits one room and microphone; make a short A/B listen file again if either changes.
 
-**11. Reel.** `planReel()` splits the host's lines at pauses longer than 0.25 s (never inside a word: piece edges must fall in silence, or
-the plan is refused), alternates
+**11. Reel.** `planReel()` splits the host's lines at pauses longer than 0.25 s (cut edges are guarded against the supplied word timings:
+an edge inside a word is refused), alternates
 100% / 115% framing per cut, keeps one emotional line uncut with a slow push-in, crops 9:16 around the face
 (`facex.py` gives the face position, MediaPipe, offline), keeps AI clips whole and maps caption times to reel frames.
 Try it: `npm run demo:series`. On the real Day 2 data the planner gives the same 2532 frames and the same caption

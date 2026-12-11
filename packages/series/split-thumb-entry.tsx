@@ -3,7 +3,9 @@
 // card (only colour-graded grey/blue, never altered) and a bubble; the host cut-out in the middle; the episode's
 // quote big at the top. Used for the 360 LIFE 100-days series (Day 2). No yellow: urgency comes from the split.
 // Rules: bubbles should be lines the characters actually say in the video; AI frames are shown whole (9:16 cards,
-// so a generator's watermark stays) with an "(ఏఐ)" label in the card's own label text.
+// so a generator's watermark stays) with an "(ఏఐ)" label in the card's own label text. The label strip covers the
+// top of each image and the border/rounded corners trim its edges: check by eye that the generator's watermark (Flow:
+// ✦ bottom-right) is not covered; nothing here reserves a watermark region automatically.
 // Images come from your Remotion public folder: frames of the video and a cut-out of the host (see
 // packages/publish/cutout.py).
 import React from 'react';

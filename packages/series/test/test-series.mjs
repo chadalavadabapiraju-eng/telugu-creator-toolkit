@@ -96,7 +96,7 @@ test('M3: invalid captions, face positions and zero-frame cuts are refused', () 
   const base = {a: 9.9, b: 12.8, split: true, faceX: 0.5};
   const run = (p, a = ai) => planReel({order: ['X'], host: {X: {...base, ...p}}, ai: a, words});
   assert.throws(() => run({caps: [[11.0, 10.0, 'x']]}), /ends before it starts/);
-  assert.throws(() => run({caps: [[30, 31, 'x']]}), /outside the segment/);
+  assert.throws(() => run({caps: [[30, 31, 'x']]}), /outside its piece/);
   assert.throws(() => run({faceX: NaN}), /faceX/);
   assert.throws(() => run({faceX: 1.4}), /faceX/);
   assert.throws(() => planReel({order: ['A1'], host, ai: {A1: {dur: 30, panel: 1, captions: [{text: 'x', at: 0, end: 90}]}}, words}), /after the segment/);
@@ -159,4 +159,72 @@ test('R3: an unsplit piece whose rounded cut would clip a word is refused', () =
   const w = [{start: 1.0, end: 2.51}];
   assert.throws(() => planReel({order: ['X'], host: {X: {a: 0, b: 2.51, faceX: 0.5}}, ai: {}, words: w}), /cut rounded/);
   assert.doesNotThrow(() => planReel({order: ['X'], host: {X: {a: 0, b: 2.55, faceX: 0.5}}, ai: {}, words: w}));
+});
+
+// --- ChatGPT review of efef4ec (11 Dec 2026): four medium findings ---
+const cw = [{start: 1.1, end: 1.4}, {start: 1.6, end: 1.9}];
+const one = (caps, extra = {}) => planReel({order: ['H'], host: {H: {a: 1, b: 2, faceX: 0.5, caps}}, ai: {}, words: cw, ...extra});
+
+test('G1: captions that run outside their host piece are refused (not clamped)', () => {
+  assert.throws(() => one([[0, 1.4, 'excluded speech']]), /outside its piece/);
+  assert.throws(() => one([[1.6, 3, 'outside end']]), /outside its piece/);
+  assert.throws(() => one([[0.99, 1.4, 'just before']]), /outside its piece/);
+  assert.doesNotThrow(() => one([[1, 2, 'whole piece']]));
+});
+
+test('G1: caption boundaries in removed stretches snap to the join, never hiding speech', () => {
+  const sw = [{start: 1.1, end: 1.4}, {start: 1.9, end: 2.2}]; // 0.5 s pause is removed
+  const run = (caps) => planReel({order: ['H'], host: {H: {a: 1, b: 2.4, split: true, faceX: 0.5, caps}}, ai: {}, words: sw});
+  const plan = run([[1.0, 1.6, 'first'], [1.7, 2.4, 'second']]);
+  const [c1, c2] = plan.segments[0].captions, firstCut = plan.parts[0].frames;
+  assert.equal(c1.at, 0, 'start in leading silence snaps to the first kept frame');
+  assert.equal(c1.end, firstCut, 'end inside the removed pause snaps back to the join');
+  assert.equal(c2.at, firstCut, 'start inside the removed pause snaps forward to the join');
+  assert.equal(c2.end, plan.segments[0].dur, 'end in trailing silence snaps to the last kept frame');
+  assert.throws(() => run([[1.5, 1.8, 'only the removed pause']]), /no time on screen/);
+});
+
+test('G2: fps must be a finite positive number; fractional fps is supported', () => {
+  for (const fps of [NaN, Infinity, -Infinity, 0, -30, '30', null, 1e9]) assert.throws(() => one([], {fps}), /fps/, String(fps));
+  const p = one([[1, 2, 'x']], {fps: 29.97});
+  assert.ok(Number.isInteger(p.frames) && p.frames > 0);
+  assert.ok(JSON.stringify(p).indexOf('null') < 0, 'no NaN/null in the plan');
+  assert.throws(() => one([], {zooms: []}), /zooms/);
+  assert.throws(() => one([], {zooms: [0.5]}), /zooms/);
+  assert.throws(() => one([], {src: {w: 1920.5, h: 1080}}), /src/);
+  assert.throws(() => one([], {order: []}), /order/);
+  const hi = one([[1, 2, 'x']], {fps: 1000});
+  assert.ok(Number.isSafeInteger(hi.frames) && hi.parts.every((q) => Number.isSafeInteger(q.frames) && q.frames > 0));
+});
+
+test('G3: crops stay usable and inside the source frame', () => {
+  const inside = (c, W, H) => c.w >= 2 && c.h >= 2 && c.w % 2 === 0 && c.h % 2 === 0 && c.x >= 0 && c.y >= 0 && c.x + c.w <= W && c.y + c.h <= H;
+  for (const [W, H] of [[1920, 1081], [1921, 1081], [1281, 721], [3841, 2161], [1080, 1920]])
+    for (const z of [1, 1.15, 3]) for (const cx of [0, 0.5, 1]) for (const e of [0, 0.35, 1]) {
+      const c = cropWindow(z, cx, {srcW: W, srcH: H, eyeLine: e});
+      assert.ok(inside(c, W, H), JSON.stringify({W, H, z, cx, e, c}));
+    }
+  assert.throws(() => cropWindow(1e9, 0.5), /no usable crop/);
+  for (const e of [2, -0.1, NaN]) assert.throws(() => cropWindow(1.15, 0.5, {eyeLine: e}), /eyeLine/);
+  for (const [W, H] of [[NaN, 1080], [1920, Infinity], [0, 1080], [1920, -2], [1920.5, 1080]])
+    assert.throws(() => cropWindow(1, 0.5, {srcW: W, srcH: H}), /source size/);
+  assert.throws(() => cropWindow(Infinity, 0.5), /zoom/);
+  assert.deepEqual(cropWindow(1.15, 0.5), {w: 528, h: 940, x: 696, y: 49}, 'normal 1920x1080 geometry unchanged');
+});
+
+test('G4: overlapping, nested and unsorted word intervals never give a cut through a word', () => {
+  const cases = [
+    [{start: 0, end: 2}, {start: 0.5, end: 0.7}, {start: 1.2, end: 1.4}],               // nested
+    [{start: 0, end: 1.0}, {start: 0.8, end: 1.5}, {start: 2.0, end: 2.1}],             // partly overlapping
+    [{start: 2.0, end: 2.1}, {start: 0.2, end: 0.5}, {start: 0.4, end: 1.1}],           // unsorted + overlapping
+  ];
+  for (const ws of cases) {
+    const cuts = splitAtGaps(ws, 0, 2.2);
+    for (const c of cuts) assert.doesNotThrow(() => checkEdges(ws, c.a, c.b), JSON.stringify({ws, c}));
+    for (const w of ws) assert.equal(cuts.filter((c) => w.start >= c.a && w.end <= c.b).length, 1, 'every word wholly inside one cut');
+  }
+  assert.equal(splitAtGaps(cases[0], 0, 2.2).length, 1, 'nested words: no gap inside the long word');
+  assert.throws(() => splitAtGaps([{start: 1, end: 0.5}], 0, 2), /word 0/);
+  assert.throws(() => splitAtGaps([{start: NaN, end: 1}], 0, 2), /word 0/);
+  for (const o of [{pre: -0.1}, {post: NaN}, {gap: Infinity}, {gap: -1}]) assert.throws(() => splitAtGaps(cw, 1, 2, o), /must be a number >= 0/);
 });
