@@ -1,6 +1,6 @@
 # telugu-creator-toolkit
 
-> **Status: developer toolkit (v0.2).** These are building blocks extracted from a working editing workflow,
+> **Status: developer toolkit (v0.3).** These are building blocks extracted from a working editing workflow,
 > not a complete install-and-render application. Caption and reel modules run with Node; the video templates are
 > source code that needs your own Remotion project. See "What runs today" below.
 
@@ -13,6 +13,10 @@ render has an owner approval on record; for the long videos the records hold app
 previews, and the creator's final playback is his own check. Two of the episodes include an AI co-host ("Bapi vs AI Bapi": 10 and 2 AI turns) with fact-check
 evidence cards. The private code changed during each episode, so **running unchanged on a new recording is not yet
 shown**. Live conversation is not demonstrated.
+
+In December 2026 the same private workflow made the first two days of a daily series ("100 days"): each day one
+full HD long video and one vertical reel, with two AI characters labelled on screen. v0.3 adds the series pieces
+(see [docs/SERIES_WORKFLOW.md](docs/SERIES_WORKFLOW.md)).
 
 📐 **Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** for the agentic architecture (builder / independent reviewer /
 human approver), 16 problems with their solutions and evidence, what did not work, remaining release work and open
@@ -35,6 +39,10 @@ problems for collaborators.
 | [`packages/cohost/cohost-props.mjs`](packages/cohost/cohost-props.mjs) | Checks a split-screen co-host plan: no overlaps, captions inside segments and in order, no Latin letters on screen | ✅ (tested) |
 | [`packages/broll/evidence.mjs`](packages/broll/evidence.mjs) | **Evidence card** check: requires a source record (publisher, title, https link, date checked, supporting text) and validates its fields; it does not fetch or verify the source | ✅ (tested) |
 | [`packages/cohost/cohost-entry.tsx`](packages/cohost/cohost-entry.tsx), [`packages/broll/toon-scenes.tsx`](packages/broll/toon-scenes.tsx) | Split-screen / video-call co-host template; code-drawn cartoon story scenes | 🔜 template source only (needs your own Remotion project) |
+| [`packages/series/reel-cut-plan.mjs`](packages/series/reel-cut-plan.mjs) | **Vertical reel cut planner** (v0.3): splits the host's lines at pauses (never inside a word), alternates 100%/115% framing, crops 9:16 around the face, keeps AI clips whole, maps caption times to reel frames | ✅ Node, tested; `npm run demo:series`; plans only (no FFmpeg cutting) |
+| [`packages/series/listen-pool.mjs`](packages/series/listen-pool.mjs) | **Listening-shot picker** (v0.3): while an AI character talks, picks stretches of the host's silent listening shot where he looks towards that character, exactly as long as the turn | ✅ Node, tested |
+| [`packages/series/panel-entry.tsx`](packages/series/panel-entry.tsx), [`reel-entry.tsx`](packages/series/reel-entry.tsx), [`teaser-entry.tsx`](packages/series/teaser-entry.tsx), [`split-thumb-entry.tsx`](packages/series/split-thumb-entry.tsx) | Three-person panel (host + two AI characters, B-roll scenes, fact cards), vertical reel overlay, cold-open teaser, "now vs later" thumbnail + cover (v0.3) | 🔜 template source only (needs your own Remotion project) |
+| [`packages/series/facex.py`](packages/series/facex.py) | Face position at given times (for the reel crop) | 🔜 needs Python with MediaPipe and OpenCV |
 | [`skills/`](skills) | Operating procedures for an AI agent (e.g. Claude Code): captions & reel styles, story B-roll, publish kit | 📄 documentation (paths refer to the original workflow) |
 | [`examples/`](examples) | Synthetic sample data only (invented sentences) | ✅ |
 
@@ -63,6 +71,12 @@ npm run demo:cohost
 It routes three invented AI lines, lists where a turn may go (one point is refused because a word is spoken across
 it), plans two approved turns into a shifted timeline and SRT, then shows the same plan refused after one clip is
 changed. Inputs are in [`examples/cohost-demo/`](examples/cohost-demo); the clip files are stand-ins, not videos.
+
+Vertical reel cut plan on invented data (no media, no network):
+
+```bash
+npm run demo:series
+```
 
 Telugu script scan of the demo job:
 

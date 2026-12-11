@@ -1,0 +1,20 @@
+{
+  "_note": "Invented data. Times are seconds in an imaginary landscape recording; AI clip lengths are frames at 30 fps.",
+  "order": ["HOOK", "A1", "LINE", "A2", "HEART"],
+  "words": [
+    {"start": 1.00, "end": 1.40}, {"start": 1.45, "end": 1.90}, {"start": 1.95, "end": 2.40},
+    {"start": 2.90, "end": 3.30}, {"start": 3.35, "end": 3.80},
+    {"start": 10.00, "end": 10.50}, {"start": 10.55, "end": 11.10}, {"start": 11.60, "end": 12.20},
+    {"start": 20.00, "end": 20.60}, {"start": 20.70, "end": 21.30}, {"start": 21.40, "end": 22.10}
+  ],
+  "host": {
+    "HOOK":  {"a": 0.9,  "b": 3.9,  "split": true, "faceX": 0.48, "caps": [[1.0, 2.4, "మీ ఇంట్లో ఇలా జరుగుతుందా?"], [2.9, 3.8, "అయితే చూడండి."]]},
+    "LINE":  {"a": 9.9,  "b": 12.3, "split": true, "faceX": 0.52, "caps": [[10.0, 11.1, "ఇది ఒక ఉదాహరణ."], [11.6, 12.2, "నిజంగా."]]},
+    "HEART": {"a": 19.9, "b": 22.3, "push": true,  "faceX": 0.50, "caps": [[20.0, 22.1, "ఈ లైన్ కట్ చేయకుండా, నెమ్మదిగా దగ్గరగా."]]}
+  },
+  "ai": {
+    "A1": {"dur": 120, "panel": 1, "label": "పాత్ర (ఏఐ)", "captions": [{"text": "ఏఐ పాత్ర మాట", "at": 0, "end": 110}]},
+    "A2": {"dur": 90,  "panel": 2, "label": "నిపుణుడు (ఏఐ)", "captions": [{"text": "యాక్షువలీ, ఇది ఒక ఉదాహరణ వాస్తవం.", "at": 0, "end": 85}]}
+  },
+  "listenPools": {"left": [[0, 3.5], [8, 12]], "right": [[3.5, 7.5], [13, 16]]}
+}
