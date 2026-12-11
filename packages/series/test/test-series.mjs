@@ -228,3 +228,10 @@ test('G4: overlapping, nested and unsorted word intervals never give a cut throu
   assert.throws(() => splitAtGaps([{start: NaN, end: 1}], 0, 2), /word 0/);
   for (const o of [{pre: -0.1}, {post: NaN}, {gap: Infinity}, {gap: -1}]) assert.throws(() => splitAtGaps(cw, 1, 2, o), /must be a number >= 0/);
 });
+
+test('G5 (ChatGPT re-review, low): AI durations and the reel total must stay safe whole numbers', () => {
+  assert.throws(() => planReel({order: ['A'], host: {}, ai: {A: {dur: Number.MAX_SAFE_INTEGER + 1, panel: 1}}, words: []}), /dur/);
+  const big = Number.MAX_SAFE_INTEGER - 5;
+  assert.throws(() => planReel({order: ['A', 'B'], host: {}, ai: {A: {dur: big, panel: 1}, B: {dur: 10, panel: 1}}, words: []}), /too long/);
+  assert.equal(planReel({order: ['A', 'B'], host: {}, ai: {A: {dur: 90, panel: 1}, B: {dur: 30, panel: 2}}, words: []}).frames, 120);
+});

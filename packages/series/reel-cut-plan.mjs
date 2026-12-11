@@ -16,6 +16,7 @@ export class PlanError extends Error {}
 const fail = (msg) => { throw new PlanError(msg); };
 const finite = (x) => typeof x === 'number' && Number.isFinite(x);
 const posInt = (x) => Number.isSafeInteger(x) && x > 0;
+const addFrames = (t, n) => { const s = t + n; if (!Number.isSafeInteger(s)) fail(`reel length ${s} frames is too long to count exactly`); return s; };
 /** fps: a finite positive number (fractional rates such as 29.97 are supported). */
 export function checkFps(fps) {
   if (!(finite(fps) && fps > 0 && fps <= 1000)) fail(`fps ${fps} must be a finite number between 0 and 1000`);
@@ -112,13 +113,13 @@ export function planReel({order, host, ai, words, fps = 30, zooms = [1.0, 1.15],
   for (const id of order) {
     if (ai[id]) {
       const s = ai[id];
-      if (!Number.isInteger(s.dur) || s.dur <= 0) fail(`AI clip ${id}: dur must be whole frames`);
+      if (!Number.isSafeInteger(s.dur) || s.dur <= 0) fail(`AI clip ${id}: dur must be whole frames (a positive safe integer)`);
       if (!(Number.isInteger(s.panel) && s.panel >= 0)) fail(`AI clip ${id}: panel must be a panel index (0, 1, 2...)`);
       const captions = s.captions ?? [];
       checkCaptions(id, captions, s.dur);
       parts.push({kind: 'ai', id, frames: s.dur});
       segments.push({id, panel: s.panel, from: t, dur: s.dur, ...(s.label ? {label: s.label} : {}), captions});
-      t += s.dur;
+      t = addFrames(t, s.dur);
       continue;
     }
     const p = host[id];
@@ -141,7 +142,7 @@ export function planReel({order, host, ai, words, fps = 30, zooms = [1.0, 1.15],
       parts.push({kind: 'host', id, a: q.a, frames: n, zoom: z, push: !!p.push,
         crop: cropWindow(z, p.faceX ?? 0.5, {srcW: src.w, srcH: src.h})});
       map.push({a: q.a, b: q.a + n / fps, o: t});
-      t += n;
+      t = addFrames(t, n);
     }
     // source second -> reel frame; inside a removed stretch it snaps to the join (see the header comment)
     const at = (sec) => { for (const m of map) if (sec <= m.b) return m.o + Math.max(0, Math.round((sec - m.a) * fps)); return t; };
