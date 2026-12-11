@@ -1,0 +1,76 @@
+Source: ChatGPT independent review, received 11 Dec 2026; reproduced as received.
+
+INDEPENDENT CODE REVIEW — telugu-creator-toolkit v0.3-review
+Reviewed 11 December 2026. Reviewed commit: efef4ecd1535b0ab1e26c9e8b1268eed798e9a47.
+Base main: 77f7d88d730fa18fc22afe5ed46740c42a56a392.
+Verdict: READY AFTER CORRECTNESS FIXES; do not merge or announce a completed v0.3 release yet.
+No confirmed high-severity security issue. Four medium correctness findings reproduced. Two lower-priority release/template concerns. This review did not change or push the repository.
+
+EXECUTED CHECKS
+Fresh isolated GitHub clone on Windows; Node v24.16.0. npm test: 70/70 passed outside the restricted sandbox, 0 skipped. The first sandbox run had two EPERM junction-creation failures; these were environment failures and passed when permitted.
+npm run demo:series and npm run demo:cohost both ran successfully.
+Additional regression probes: review-v03-repros.mjs, outside the repository; all assertions reproduced the four issues below. The existing 70 tests pass despite these cases.
+All four release commits use the same GitHub users.noreply address. Scan of tracked source/examples found no obvious private paths, phone number, private email, credentials, or real media. This is a targeted scan, not proof that no secret can exist.
+
+MEDIUM 1 — Caption source ranges are silently clamped instead of refused
+packages/series/reel-cut-plan.mjs:115-118
+The mapping function clamps seconds before the first retained cut to frame zero and seconds after the last cut to the final frame. A partly out-of-range caption remains positive-length and passes checkCaptions.
+Repro: host a=1,b=2; words [1.1,1.4],[1.6,1.9]; caps [[0,1.4,"excluded speech"]] is accepted at frames 0-12. caps [[1.6,3,"outside end"]] is accepted at frames 18-30.
+Impact: stale or incorrectly selected caption text can be displayed over speech that did not contain it; the stated fail-closed contract is not met.
+Fix: validate each source caption against its host piece before mapping. Reject s<a or e>b. Explicitly handle any caption boundary inside a removed pause; do not silently invent a mapping.
+Regression tests: both partial-range cases, and captions crossing retained/removed boundaries.
+Pinned source: https://github.com/chadalavadabapiraju-eng/telugu-creator-toolkit/blob/efef4ecd1535b0ab1e26c9e8b1268eed798e9a47/packages/series/reel-cut-plan.mjs#L115
+
+MEDIUM 2 — Invalid fps produces a successful plan containing NaN
+packages/series/reel-cut-plan.mjs:78-79,106-113
+planReel does not validate fps. With fps:NaN and otherwise valid data, n<=0 is false, edge comparisons do not reject NaN, and frames/dur become NaN (null when serialized to JSON).
+Impact: the planner reports success but emits an unusable timing plan, causing downstream failures.
+Fix: require a finite positive numeric fps and finite/safe positive frame counts before appending parts. Validate the order/maps/zoom configuration at the public API boundary too.
+Regression tests: NaN, Infinity, zero and negative fps; non-finite derived frame counts. Fractional positive fps should be supported or explicitly refused, not accidentally accepted.
+Pinned source: https://github.com/chadalavadabapiraju-eng/telugu-creator-toolkit/blob/efef4ecd1535b0ab1e26c9e8b1268eed798e9a47/packages/series/reel-cut-plan.mjs#L106
+
+MEDIUM 3 — cropWindow can return a crop outside the image or with zero dimensions
+packages/series/reel-cut-plan.mjs:54-58
+The crop height is rounded to the nearest even integer, which can round above an odd source height. cropWindow(1,.5,{srcW:1920,srcH:1081}) returns h=1082,y=0. cropWindow(1e9,.5) returns w=h=0. An unchecked eyeLine:2 gives y=280,h=940 for a 1080-high image.
+Impact: valid-looking returned geometry can be rejected or silently adjusted by the media cutter. The function's documented inside-frame promise is false for supported positive source dimensions.
+Fix: validate finite positive source dimensions and eyeLine range; floor/clamp even dimensions so 2<=w<=srcW and 2<=h<=srcH, then clamp x/y. Refuse combinations that cannot produce a usable crop.
+Regression tests: odd source heights, extreme zoom, non-finite dimensions and out-of-range eyeLine.
+Pinned source: https://github.com/chadalavadabapiraju-eng/telugu-creator-toolkit/blob/efef4ecd1535b0ab1e26c9e8b1268eed798e9a47/packages/series/reel-cut-plan.mjs#L55
+
+MEDIUM 4 — The exported gap splitter can return cuts inside overlapping word timings
+packages/series/reel-cut-plan.mjs:40-41
+splitAtGaps only compares the next word with the previous word's end, and cur.b can shrink when a nested interval ends earlier. With words [0,2],[.5,.7],[1.2,1.4] and piece [0,2.2], it returns [0,.8] and [1.14,1.5]. These cut through the first word.
+Important limit: planReel's later checkEdges rejects this output, so the top-level planner fails closed in this case. The defect is in the exported helper and its advertised word-safe output; direct users are exposed.
+Fix: either refuse overlapping/non-monotonic word intervals explicitly, or maintain the maximum active end and derive gaps from that end. Validate helper inputs and recheck every returned edge.
+Regression tests: nested intervals, partially overlapping intervals, invalid words and invalid padding.
+Pinned source: https://github.com/chadalavadabapiraju-eng/telugu-creator-toolkit/blob/efef4ecd1535b0ab1e26c9e8b1268eed798e9a47/packages/series/reel-cut-plan.mjs#L40
+
+LOW / TEMPLATE REVIEW — Whole-frame fit is not a guarantee that a watermark stays visible
+packages/series/split-thumb-entry.tsx:17-21; panel-entry.tsx:74-89; teaser-entry.tsx:19-23
+Images/videos are fitted, but labels, captions, rounded clipping and borders can still cover parts of a source frame. In the thumbnail the label is explicitly drawn across the top of the image. A watermark there could be covered. No public automated render test reserves a watermark region. This is a static layout risk, not a claim that the private approved Day 2 watermark was hidden.
+Fix: specify the protected watermark region and test it with synthetic corner markers; place labels outside protected pixels or qualify the documentation and require visual checks. The long-bubble fitting uses a character-count width estimate and can still make long card labels unreadably small; a min-size/bounds render test is needed.
+
+LOW / RELEASE CLAIMS — LinkedIn draft is ahead of the actual release state
+The local LinkedIn draft says "I've released v0.3" while main is still v0.2 and the release review has open findings. Its instructions correctly say to wait for review and merge. Do not paste the post unchanged now. There is also an unresolved approved/published bracket in the long draft.
+The 70-test claim is now independently reproduced. Both demos run, but they only plan and do not render a video. The private 2532-frame parity, screenshot identity, voice ownership, approvals and published-episode claims cannot be independently reproduced from the public repository.
+The public SERIES_WORKFLOW wording about private parity is already appropriately limited: it says checked privately and does not claim quality proof. Preserve that qualification. Prefer "guards cut edges against the supplied word timings" to an unconditional "never cuts inside a word" claim.
+
+TEST COVERAGE AND TOP FIXES
+The suite meaningfully covers default split/framing behavior, edge refusal, zero-length host captions, source binding, listening-frame sums and refusal cases. Thousands of listening randomized cases are useful, but are loops inside tests, not thousands of independently reported tests. Template pixels, typography, clipping, watermark placement and audio playback are not covered by the 70 tests.
+Before merge: (1) refuse partial source-caption ranges; (2) validate fps and bound crop geometry; (3) add overlap-word and synthetic template-region regression checks. Re-run the full suite and both demos after fixes. Do not claim this review cleared the fixed commit until the fixes are reviewed again.
+
+LICENSING / DISCLOSURE
+Runtime dependencies are clearly separated from MIT project code. Remotion's current official pricing still states the individual / up-to-three-person eligibility rule; the notice also correctly points to version-specific terms. MediaPipe source is Apache-2.0; opencv-python packaging is MIT with bundled-component notices. No third-party code/model/font files were seen in the tracked tree. The notice's opencv-python Used by cell should also list facex.py, but that is a minor documentation omission.
+No legal clearance is implied. Verify the installed model/package's own terms if distributing it. Official sources consulted:
+https://www.remotion.dev/docs/license/pricing
+https://www.remotion.dev/docs/license/5-0-changes
+https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE
+https://github.com/opencv/opencv-python/blob/master/LICENSE.txt
+AI labels, own voice/likeness, generator watermark and YouTube altered-content guidance are stated clearly. They are workflow instructions, not universally enforced runtime checks in these series templates.
+
+SUGGESTED REVIEW LINE FOR A FUTURE LINKEDIN DRAFT (after actual fixes and re-test)
+"ChatGPT independently reproduced the 70-test result and found four additional edge-case correctness issues. We fixed them and re-tested the release."
+Do not use the past-tense fixed/re-tested sentence until that work has actually happened. Until then:
+"The v0.3 candidate is under independent review. The existing 70 tests pass; additional edge-case fixes are in progress."
+
+No code changed, no merge or push performed, and no LinkedIn post sent by this review.

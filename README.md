@@ -16,7 +16,8 @@ shown**. Live conversation is not demonstrated.
 
 In December 2026 the same private workflow made the first two days of a daily series ("100 days"): each day one
 full HD long video and one vertical reel, with two AI characters labelled on screen. v0.3 adds the series pieces
-(see [docs/SERIES_WORKFLOW.md](docs/SERIES_WORKFLOW.md)).
+(see [docs/SERIES_WORKFLOW.md](docs/SERIES_WORKFLOW.md)). v0.3 was independently reviewed before release; the
+reports are in [docs/review-reports/v0.3/](docs/review-reports/v0.3/README.md).
 
 📐 **Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** for the agentic architecture (builder / independent reviewer /
 human approver), 16 problems with their solutions and evidence, what did not work, remaining release work and open

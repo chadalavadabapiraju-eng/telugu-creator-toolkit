@@ -1,0 +1,66 @@
+Source: ChatGPT independent re-review, received 11 Dec 2026 (formal report section, as pasted by the maintainer); reproduced as received.
+
+INDEPENDENT RE-REVIEW — telugu-creator-toolkit v0.3 fixes
+Reviewed commit: 67d0c5ed1972abfb70d696ef6fc9b2f3abe0a04c
+Prior reviewed commit: efef4ecd1535b0ab1e26c9e8b1268eed798e9a47
+Review date: 11 December 2026
+Scope: six-file fix diff, four original medium findings, regression tests, documentation changes and supplied local LinkedIn draft.
+
+VERDICT
+READY TO MERGE AS A DEVELOPER TOOLKIT. All four original medium findings are fixed. No remaining high/medium blocker found within this re-review scope. One low-severity extreme-input hardening issue remains; watermark/text-fitting render limitations remain documented. This verdict is for this exact local commit, not an unverified later GitHub revision, and is not a production-readiness or legal certification.
+No push, merge, tag, release or LinkedIn post performed.
+
+PER-FINDING RESULT
+1. Caption source ranges: FIXED.
+   packages/series/reel-cut-plan.mjs:150 now refuses s<p.a or e>p.b before mapping. Both original partially-outside cases are rejected. The join-snapping behavior is documented and the G1 test exercises leading/trailing silence, a removed pause and a caption wholly inside a removed pause. Snapping is valid relative to the supplied word timings; it does not prove that ASR identified every real spoken word.
+2. Invalid fps / original NaN plan: FIXED.
+   checkFps validates finite numeric 0<fps<=1000 before planning, and host cut counts use Number.isSafeInteger. Fractional fps and the configured upper boundary pass the tests. Order, zoom and source-size boundary checks are present. The broader statement that EVERY frame count is safe is not yet completely true: see the low issue below, covering AI durations and cumulative totals.
+3. Crop geometry: FIXED.
+   cropWindow validates source dimensions and eyeLine, caps the rounded height to the largest even source height, rejects zero-size crops, and bounds x/y. Original odd-height case now returns {w:608,h:1080,x:656,y:0}. Extreme zoom and invalid eyeLine are rejected. Additional randomized bounds checks passed.
+4. Nested / overlapping words: FIXED.
+   splitAtGaps tracks the maximum covered end, validates helper inputs and rechecks all returned edges. The original nested-word case now returns one cut [0,2.1]. Unsorted and partially overlapping intervals are covered by tests. Additional randomized checks preserved every word inside exactly one cut.
+
+INDEPENDENT EXECUTION
+- Fresh isolated LOCAL git clone of v0.3-review at 67d0c5e; Windows, Node v24.16.0, core.autocrlf=true.
+- npm test: 75 passed, 0 failed, 0 skipped. Executed outside the restricted sandbox so junction tests could run.
+- npm run demo:series: success (422-frame synthetic plan).
+- npm run demo:cohost: success, including the changed-clip refusal.
+- Negative regression: copied the new series tests into an isolated harness using the OLD efef4ec planner. G1 range, G2, G3, G4 fail (4 failures); G1 snap passes (1 pass). Thus not all five new tests fail on old code, and the author's re-review prompt correctly acknowledges this.
+- Original reproduction cases rechecked individually: both caption-range cases, fps NaN, extreme zoom and eyeLine 2 now refuse; odd height and nested-word outputs are safe.
+- Additional deterministic probes: 2,000 crop-bounds cases and 2,000 nested/overlapping split cases passed. These are iterations within an extra review harness, not additional tests in the reported 75-test suite.
+- git diff --check: passed. Audit checkout remained clean. Anonymous author AND committer emails verified for the fix commit.
+
+LOCAL DAY 2 PARITY
+Read the existing Day 2 build script's host selections/order, the local word timings, AI segment definitions and the existing props-reel.json. Ran only the public planner from the fixed commit, not the media build script.
+Result: exactly 2532 frames; segment panel/from/dur/label and all caption text/frame data identical to the existing local props-reel.json. No source or approved media was changed. Face crops were not part of this comparison. This is independently reproduced local plan parity; the private inputs remain outside the public repository, and this does not certify rendered pixels, audio or the approval history.
+
+LOW FINDING — Unsafe AI duration and aggregate frame totals still accepted
+Location: packages/series/reel-cut-plan.mjs:115,121,144
+AI durations use Number.isInteger rather than Number.isSafeInteger; accumulated t is not checked after additions.
+Repro:
+  planReel({order:['A'],host:{},ai:{A:{dur:Number.MAX_SAFE_INTEGER+1,panel:1}},words:[]})
+returns frames=9007199254740992, which is not a safe integer. Individually safe durations can also sum beyond the safe range.
+Impact: malformed, astronomically large requested timelines can be returned successfully and lose integer precision. This predates the fix and does not affect the normal Day 2 workload or restore the original fps:NaN bug.
+Recommendation: use Number.isSafeInteger(s.dur), and check Number.isSafeInteger(t+duration) before every addition; add one unsafe-AI and one aggregate-overflow test. Do not claim that every possible frame count is safe until this is done. Non-blocking for this developer-toolkit release.
+
+DOCUMENTATION AND REMAINING LIMITATIONS
+- README/series guide now correctly qualify cut-edge checks against SUPPLIED word timings.
+- opencv-python notice now lists facex.py.
+- README and thumbnail comment now explicitly disclose watermark occlusion risk. The watermark issue is DOCUMENTED, not fixed in rendering code. No protected-region automated render test was added.
+- Only a comment changed in the thumbnail template; no executable TSX changed in this fix diff. No template rerender performed in this re-review. Earlier private render/pixel claims are not independently certified here.
+- Long-text fitting remains an estimate without automated readability or watermark-region tests.
+- The scan of this six-file diff found no newly introduced secrets, private paths or personal media. Existing dependency terms were not re-audited in this code-only re-review.
+
+LINKEDIN DRAFT — SMALL COPY FIXES STILL NEEDED BEFORE POSTING
+The long draft now correctly calls v0.3 a release candidate. However:
+- Long-version bullet at local draft line 21 still says “never inside a word”.
+- Short version at local draft line 60 still says “v0.3 ... is out” and “never cuts inside a word”.
+Use “guards cut edges against the supplied word timings.” Only say “released” or “is out” after the actual merge/release. Remove the unused A/B review alternative from the final post; do not paste both variants. Until push, do not claim this fixed commit was independently tested from GitHub; this review used a fresh local clone.
+Suggested factual review sentence:
+“ChatGPT independently re-reviewed the fixes, reproduced 75 passing tests and checked the local Day 2 plan: 2532 frames with matching segment and caption timings. The public toolkit remains a planning library; rendering and watermark checks have separate limitations.”
+If publishing a release announcement, first verify that GitHub contains this exact reviewed commit, or the intended merge preserves the reviewed code, and that main/release status matches the post.
+
+EVIDENCE FILES (private workspace artifacts, not added to the public repository)
+- V03_REREVIEW_CHECKS.json: original-case results, negative-test summary, randomized checks and local parity result.
+- V03_NEGATIVE_REGRESSION_LOG.txt: actual old-code regression output.
+- review-v03-rereview-checks.mjs: independently written executable re-review harness; includes private parity input paths and should not be copied into the public toolkit without cleaning.
