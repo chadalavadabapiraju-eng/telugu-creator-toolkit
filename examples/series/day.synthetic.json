@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "fps": 30,
+  "panels": [
+    {"kind": "host", "label": "వక్త", "color": "#FFD166"},
+    {"kind": "clip", "label": "సహాయకుడు (ఏఐ)", "color": "#4FD1C5"},
+    {"kind": "placeholder", "label": "అతిథి", "color": "#A3BFFA"}
+  ],
+  "segments": [
+    {"id":"intro","kind":"host","src":"host.mp4","panel":0,"startFrame":0,"frames":30,"centerX":0.5,"captions":[{"at":0,"end":30,"text":"ఇది కల్పిత ఉదాహరణ."}]},
+    {"id":"reply","kind":"ai","src":"assistant.mp4","panel":1,"startFrame":0,"frames":30,"aiDisclosure":true,"label":"సహాయకుడు (ఏఐ)","listening":{"src":"listening.mp4","startFrame":0},"captions":[{"at":0,"end":30,"text":"ఇది పరీక్ష కోసం మాత్రమే."}]}
+  ],
+  "reelOrder": ["intro", "reply"]
+}

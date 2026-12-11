@@ -1,6 +1,6 @@
 {
   "name": "telugu-creator-toolkit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Telugu creator toolkit: source-bound caption correction, spelling memory, reel motion styles, an AI co-host planning path (line routing, turn insertion, evidence cards) with a runnable synthetic demo, and B-roll/thumbnail/co-host templates, with human approval gates.",
   "type": "module",
   "license": "MIT",
@@ -9,8 +9,9 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test packages/captions/test/test-captions.mjs packages/captions/test/test-decisions.mjs packages/reels/test/test-reel-motion.mjs packages/reels/test/test-reel-punchy.mjs packages/cohost/test/test-cohost.mjs",
-    "demo:cohost": "node packages/cohost/demo.mjs"
+    "test": "node --test packages/captions/test/test-captions.mjs packages/captions/test/test-decisions.mjs packages/reels/test/test-reel-motion.mjs packages/reels/test/test-reel-punchy.mjs packages/cohost/test/test-cohost.mjs packages/series/test/test-series.mjs",
+    "demo:cohost": "node packages/cohost/demo.mjs",
+    "demo:series": "node packages/series/build.mjs examples/series/day.synthetic.json"
   },
   "peerDependencies": {
     "react": ">=18",

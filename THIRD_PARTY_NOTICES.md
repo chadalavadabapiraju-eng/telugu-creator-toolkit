@@ -5,6 +5,9 @@ MIT License (see `LICENSE`). **No third-party source code, model weights, fonts,
 
 Some parts use third-party software **at run time**, installed separately by you. Each keeps its own licence:
 
+The v0.3 series templates also use React/Remotion; the series builder uses FFmpeg and ffprobe.
+No additional dependency, browser, font, model or media is distributed with the series package.
+
 | Software | Used by | Licence |
 |---|---|---|
 | [Remotion](https://www.remotion.dev) | `packages/broll`, `packages/publish`, `packages/cohost/cohost-entry.tsx` (templates) | Remotion License — free for individuals and companies of up to 3 people; larger companies need a Remotion Company License. See https://www.remotion.dev/docs/license |

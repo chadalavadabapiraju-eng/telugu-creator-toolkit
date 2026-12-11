@@ -1,6 +1,16 @@
 # telugu-creator-toolkit
 
-> **Status: developer toolkit (v0.2).** These are building blocks extracted from a working editing workflow,
+## New in v0.3: a portable series workflow
+
+See [the series runbook](docs/SERIES_DAY_RUNBOOK.md) for the cleaned Day 2 workflow:
+record → caption review → approved AI clips → panel preview → teaser → reel → thumbnail → upload kit.
+`npm run demo:series` prints a synthetic frame plan without media, models, or network.
+The configurable FFmpeg builder creates preview base media and Remotion props from your own recordings.
+Panel, vertical reel, teaser and parameterised thumbnail/cover templates are in `packages/series/templates/`.
+No original episode scripts, personal paths, face/voice assets, family images, recordings or approvals are included.
+This is a portable adaptation, not a claim that the private Day 2 episode runs unchanged.
+
+> **Status: developer toolkit (v0.3).** These are building blocks extracted from a working editing workflow,
 > not a complete install-and-render application. Caption and reel modules run with Node; the video templates are
 > source code that needs your own Remotion project. See "What runs today" below.
 
