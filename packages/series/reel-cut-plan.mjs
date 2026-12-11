@@ -11,6 +11,14 @@ export class PlanError extends Error {}
 const fail = (msg) => { throw new PlanError(msg); };
 const finite = (x) => typeof x === 'number' && Number.isFinite(x);
 
+/** Throw on word timings that are not finite or end before they start. */
+export function checkWords(words) {
+  if (!Array.isArray(words)) fail('words must be a list');
+  words.forEach((w, i) => {
+    if (!(finite(w?.start) && finite(w?.end) && w.end >= w.start)) fail(`word ${i}: start/end must be numbers with end >= start`);
+  });
+}
+
 /** Throw if a word is cut by the piece edge a or b (edges must fall in silence). */
 export function checkEdges(words, a, b, id = 'piece') {
   for (const w of words) {
@@ -51,11 +59,12 @@ export function cropWindow(z, cx, {srcW = 1920, srcH = 1080, eyeLine = 0.35} = {
   return {w, h, x, y};
 }
 
-function checkCaptions(id, caps, dur) {
+function checkCaptions(id, caps, dur, {minLen = 0} = {}) {
   caps.forEach((c, i) => {
     if (!(Number.isInteger(c.at) && Number.isInteger(c.end))) fail(`${id}: caption ${i} times must be whole frames`);
     if (!(c.at >= 0 && c.at < dur)) fail(`${id}: caption ${i} starts at frame ${c.at}, outside the segment (0-${dur - 1})`);
     if (!(c.end >= c.at && c.end <= dur)) fail(`${id}: caption ${i} ends at frame ${c.end}, before its start or after the segment (${dur})`);
+    if (c.end - c.at < minLen) fail(`${id}: caption ${i} ("${c.text}") has no time on screen: it lies before the first cut or inside a removed pause`);
     if (i && c.at < caps[i - 1].at) fail(`${id}: captions out of order`);
   });
 }
@@ -67,12 +76,14 @@ function checkCaptions(id, caps, dur) {
  * Returns {frames, parts, segments}: parts are what to cut/scale, segments drive the overlay template.
  */
 export function planReel({order, host, ai, words, fps = 30, zooms = [1.0, 1.15], gap = 0.25, src = {w: 1920, h: 1080}}) {
+  checkWords(words);
   const parts = [], segments = [];
   let t = 0, zi = 0;
   for (const id of order) {
     if (ai[id]) {
       const s = ai[id];
       if (!Number.isInteger(s.dur) || s.dur <= 0) fail(`AI clip ${id}: dur must be whole frames`);
+      if (!(Number.isInteger(s.panel) && s.panel >= 0)) fail(`AI clip ${id}: panel must be a panel index (0, 1, 2...)`);
       const captions = s.captions ?? [];
       checkCaptions(id, captions, s.dur);
       parts.push({kind: 'ai', id, frames: s.dur});
@@ -94,6 +105,7 @@ export function planReel({order, host, ai, words, fps = 30, zooms = [1.0, 1.15],
     for (const q of subs) {
       const n = Math.round((q.b - q.a) * fps);
       if (n <= 0) fail(`${id}: a cut at ${q.a.toFixed(2)} s is shorter than one frame`);
+      checkEdges(words, q.a, q.a + n / fps, `${id} (cut rounded to ${n} frames)`); // whole frames must not clip a word
       const z = p.push ? 1 : zooms[zi++ % zooms.length];
       parts.push({kind: 'host', id, a: q.a, frames: n, zoom: z, push: !!p.push,
         crop: cropWindow(z, p.faceX ?? 0.5, {srcW: src.w, srcH: src.h})});
@@ -105,7 +117,7 @@ export function planReel({order, host, ai, words, fps = 30, zooms = [1.0, 1.15],
       if (!(finite(s) && finite(e) && e >= s)) fail(`${id}: caption ${i} ends before it starts`);
       return {text, at: at(s) - from, end: at(e) - from};
     });
-    checkCaptions(id, captions, t - from);
+    checkCaptions(id, captions, t - from, {minLen: 1});
     segments.push({id, panel: 0, from, dur: t - from, captions});
   }
   return {frames: t, parts, segments};

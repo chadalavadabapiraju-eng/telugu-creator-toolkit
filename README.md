@@ -109,7 +109,7 @@ must never write into.
   `.gitattributes`; in an older clone run `git rm --cached -r . && git reset --hard` once after pulling (this discards
   local changes), or clone again.
 - The series templates (`packages/series/*.tsx`) render whatever labels they are given: labelling AI characters
-  "(ఏఐ)" and using Telugu script is up to you; `facex.py` assumes landscape footage (portrait frames are rotated).
+  "(ఏఐ)" and using Telugu script is up to you; `facex.py` analyses frames as OpenCV returns them (`--rotate` turns portrait frames to landscape).
 - Correction files bind to the RAW speech-recognition tokens (`transcript_raw.json`). The review page and decisions use
   the display transcript (`transcript.json`); the tools map the two by word position and refuse when they do not match.
 - The caption review page embeds short audio excerpts of the real recording. Keep generated review folders private;

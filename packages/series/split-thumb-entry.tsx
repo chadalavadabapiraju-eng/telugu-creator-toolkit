@@ -18,11 +18,17 @@ const Card=({src,l,x,y,w,r=0,sad=false,border='#fff'}:any)=> <div style={{positi
  border:`6px solid ${border}`,boxShadow:'0 14px 30px rgba(0,0,0,0.7)',transform:`rotate(${r}deg)`}}>
  <Img src={staticFile(src)} style={{width:'100%',height:'100%',objectFit:'cover',filter:sad?'grayscale(1) brightness(0.85) contrast(1.1)':'saturate(1.15)'}}/>
  {sad&&<div style={{position:'absolute',inset:0,background:'rgba(40,80,150,0.28)'}}/>}
- <div style={{position:'absolute',left:0,right:0,top:0,fontSize:w/12,fontWeight:800,color:'#fff',background:'rgba(0,0,0,0.75)',textAlign:'center',padding:'3px 0',whiteSpace:'nowrap'}}>{l}</div></div>;
-// Bubble text shrinks to fit maxW (rough width estimate per character) instead of running off the canvas.
-const Bubble=({text,x,y,size=30,tail='left',bg='#fff',fg='#111',maxW=560}:any)=> <div style={{position:'absolute',left:x,top:y,fontSize:Math.min(size,size*maxW/(String(text).length*size*0.55+40)),fontWeight:900,color:fg,background:bg,
- border:'4px solid #111',borderRadius:24,padding:'4px 16px',whiteSpace:'nowrap',boxShadow:'0 5px 0 #111'}}>{text}
- <div style={{position:'absolute',bottom:-20,[tail]:30,width:0,height:0,borderLeft:'12px solid transparent',borderRight:'12px solid transparent',borderTop:'20px solid #111'}}/></div>;
+ <div style={{position:'absolute',left:0,right:0,top:0,fontSize:Math.min(w/12,(w-10)/(String(l).length*0.55)),fontWeight:800,color:'#fff',background:'rgba(0,0,0,0.75)',textAlign:'center',padding:'3px 0',whiteSpace:'nowrap'}}>{l}</div></div>;
+// Text fitting (rough width estimate per character): bubbles shrink to fit maxW, but never below 60% of their size;
+// below that they wrap (growing upwards). Card labels shrink to the card width.
+const est=(t:string,fs:number)=>String(t).length*fs*0.55+40;
+const Bubble=({text,x,y,size=30,tail='left',bg='#fff',fg='#111',maxW=560,up=true}:any)=>{const fit=Math.min(size,size*maxW/est(text,size));
+ const wrap=fit<size*0.6,fs=wrap?Math.max(size*0.6,Math.min(size,size*2*maxW/est(text,size))):fit;
+ // up: a wrapped bubble keeps its bottom edge where a one-line bubble would end (it sits above a card: never cover the
+// card's AI label); up=false grows downwards (bubble below a card: never cover the card's watermark corner)
+ return <div style={{position:'absolute',left:x,top:wrap&&up?y+size*1.36+16:y,transform:wrap&&up?'translateY(-100%)':undefined,fontSize:fs,fontWeight:900,color:fg,background:bg,
+ border:'4px solid #111',borderRadius:24,padding:'4px 16px',whiteSpace:wrap?'normal':'nowrap',maxWidth:wrap?maxW:undefined,lineHeight:wrap?1.25:undefined,boxShadow:'0 5px 0 #111'}}>{text}
+ <div style={{position:'absolute',bottom:-20,[tail]:30,width:0,height:0,borderLeft:'12px solid transparent',borderRight:'12px solid transparent',borderTop:'20px solid #111'}}/></div>;};
 const Host=({src,h,x,bottom=-30}:any)=> <Img src={staticFile(src)} style={{position:'absolute',left:x,bottom,height:h,
  filter:'drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 0 40px rgba(229,32,46,0.6))'}}/>;
 
@@ -56,8 +62,8 @@ const SplitCover=(p:Props)=> <AbsoluteFill style={{fontFamily:FONT,overflow:'hid
  <Card src={p.now[1].src} l={p.now[1].label} x={300} y={810} w={200} r={3}/>
  <div style={{position:'absolute',right:60,top:700,fontSize:44,fontWeight:900,color:'#fff',background:'#4A6FA5',borderRadius:12,padding:'0 18px',whiteSpace:'nowrap'}}>{p.laterLabel}</div>
  <Card src={p.later.src} l={p.later.label} x={780} y={790} w={240} r={4} sad border="#9DB4D6"/>
- <Bubble text={p.nowBubble} x={50} y={1240} size={44} maxW={680}/>
- <Bubble text={p.laterBubble} x={760} y={1255} size={44} tail="right" bg="#DCE6F5" maxW={320}/>
+ <Bubble text={p.nowBubble} x={50} y={1240} size={44} maxW={680} up={false}/>
+ <Bubble text={p.laterBubble} x={760} y={1255} size={44} tail="right" bg="#DCE6F5" maxW={320} up={false}/>
  <Host src={p.host} h={820} x={250} bottom={-60}/>
 </AbsoluteFill>;
 

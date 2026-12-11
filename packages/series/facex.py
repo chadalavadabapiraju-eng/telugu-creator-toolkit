@@ -1,15 +1,15 @@
 # Face position at given times, for the reel crop (reel-cut-plan.mjs faceX).
-# Usage: python facex.py <video> <t1,t2,...> [--no-rotate]
+# Usage: python facex.py <video> <t1,t2,...> [--rotate]
 # Prints a JSON list in input order: [{"t": seconds, "x": 0..1, "y": 0..1, "w": frame width, "h": frame height} | null]
-# x/y are the centre of the LARGEST face found, relative to the frame as analysed. Frames that OpenCV returns in
-# portrait are rotated to landscape (for landscape recordings stored with rotation metadata); pass --no-rotate for
-# footage that is genuinely vertical. Uses MediaPipe's legacy `solutions.face_detection` API (tested with
+# x/y are the centre of the LARGEST face found, relative to the frame as analysed. Frames are analysed as OpenCV
+# returns them (recent OpenCV applies rotation metadata). Pass --rotate only if a landscape recording still comes back
+# in portrait: portrait frames are then turned 90 degrees counter-clockwise. Uses MediaPipe's legacy `solutions.face_detection` API (tested with
 # mediapipe 0.10.x); newer MediaPipe releases may need the Tasks API instead. Offline: nothing is uploaded.
 import sys, json, cv2, mediapipe as mp
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    rotate = '--no-rotate' not in sys.argv
+    rotate = '--rotate' in sys.argv
     src, ts = args[0], [float(x) for x in args[1].split(',')]
     cap = cv2.VideoCapture(src)
     fd = mp.solutions.face_detection.FaceDetection(model_selection=1, min_detection_confidence=0.4)

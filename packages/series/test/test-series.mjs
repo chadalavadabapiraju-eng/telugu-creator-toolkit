@@ -74,7 +74,7 @@ test('listening picker returns exactly the asked length and moves through the po
   const take = makeListenPicker({1: [[0, 3], [5, 9]], 2: [[20, 24]]});
   for (const d of [2.0, 2.5, 4.2, 0.7]) {
     const out = take(d, 1);
-    assert.ok(Math.abs(out.reduce((s, p) => s + p.d, 0) - d) < 1e-6);
+    assert.equal(out.reduce((s, p) => s + p.frames, 0), Math.round(d * 30));
     for (const p of out) assert.ok((p.a >= 0 && p.a + p.d <= 3 + 1e-9) || (p.a >= 5 && p.a + p.d <= 9 + 1e-9), 'inside a pool stretch');
   }
   const r = take(1.5, 2);
@@ -129,4 +129,34 @@ test('demo runs', () => {
   const demo = fileURLToPath(new URL('../demo.mjs', import.meta.url));
   const out = execFileSync(process.execPath, [demo]).toString();
   assert.match(out, /Reel plan: \d+ frames/);
+});
+
+test('R1: zero-length host captions and bad word timings are refused; AI panel must be an index', () => {
+  const base = {a: 9.9, b: 12.8, split: true, faceX: 0.5};
+  const run = (p, w = words) => planReel({order: ['X'], host: {X: {...base, ...p}}, ai: {}, words: w});
+  assert.throws(() => run({caps: [[11.4, 11.6, 'in the removed pause']]}), /no time on screen/);
+  assert.throws(() => run({caps: []}, [...words, {start: NaN, end: 1}]), /word 5/);
+  assert.throws(() => run({caps: []}, [...words, {start: 3, end: 2}]), /word 5/);
+  assert.throws(() => planReel({order: ['A1'], host, ai: {A1: {dur: 30, panel: 'x'}}, words}), /panel index/);
+});
+
+test('R2: listening pieces never leave their stretch, also for lengths that are not whole frames', () => {
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pools = {L: [[0.013, 3.31], [5.1, 9.7], [12.02, 13.93]], R: [[20.005, 23.45]]};
+  const take = makeListenPicker(pools);
+  for (let i = 0; i < 5000; i++) {
+    const secs = (10 + rnd() * 400) / 30 + (rnd() < 0.5 ? 0.5 / 30 : 0), side = rnd() < 0.5 ? 'L' : 'R';
+    const out = take(secs, side);
+    assert.equal(out.reduce((s, p) => s + p.frames, 0), Math.round(secs * 30));
+    for (const p of out) {
+      assert.ok(Number.isInteger(p.frames) && p.frames > 0 && Number.isInteger(Math.round(p.a * 30)));
+      assert.ok(pools[side].some(([a, b]) => p.a >= a - 1e-9 && p.a + p.frames / 30 <= b + 1e-9), `piece ${p.a}+${p.frames} inside a stretch`);
+    }
+  }
+});
+
+test('R3: an unsplit piece whose rounded cut would clip a word is refused', () => {
+  const w = [{start: 1.0, end: 2.51}];
+  assert.throws(() => planReel({order: ['X'], host: {X: {a: 0, b: 2.51, faceX: 0.5}}, ai: {}, words: w}), /cut rounded/);
+  assert.doesNotThrow(() => planReel({order: ['X'], host: {X: {a: 0, b: 2.55, faceX: 0.5}}, ai: {}, words: w}));
 });
