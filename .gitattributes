@@ -4,3 +4,5 @@
 *.jpg binary
 *.mp4 binary
 *.wav binary
+# The co-host demo hashes these stand-in files byte for byte: never convert them.
+examples/cohost-demo/clips/*.bin -text

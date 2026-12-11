@@ -19,7 +19,8 @@ const Card=({src,l,x,y,w,r=0,sad=false,border='#fff'}:any)=> <div style={{positi
  <Img src={staticFile(src)} style={{width:'100%',height:'100%',objectFit:'cover',filter:sad?'grayscale(1) brightness(0.85) contrast(1.1)':'saturate(1.15)'}}/>
  {sad&&<div style={{position:'absolute',inset:0,background:'rgba(40,80,150,0.28)'}}/>}
  <div style={{position:'absolute',left:0,right:0,top:0,fontSize:w/12,fontWeight:800,color:'#fff',background:'rgba(0,0,0,0.75)',textAlign:'center',padding:'3px 0',whiteSpace:'nowrap'}}>{l}</div></div>;
-const Bubble=({text,x,y,size=30,tail='left',bg='#fff',fg='#111'}:any)=> <div style={{position:'absolute',left:x,top:y,fontSize:size,fontWeight:900,color:fg,background:bg,
+// Bubble text shrinks to fit maxW (rough width estimate per character) instead of running off the canvas.
+const Bubble=({text,x,y,size=30,tail='left',bg='#fff',fg='#111',maxW=560}:any)=> <div style={{position:'absolute',left:x,top:y,fontSize:Math.min(size,size*maxW/(String(text).length*size*0.55+40)),fontWeight:900,color:fg,background:bg,
  border:'4px solid #111',borderRadius:24,padding:'4px 16px',whiteSpace:'nowrap',boxShadow:'0 5px 0 #111'}}>{text}
  <div style={{position:'absolute',bottom:-20,[tail]:30,width:0,height:0,borderLeft:'12px solid transparent',borderRight:'12px solid transparent',borderTop:'20px solid #111'}}/></div>;
 const Host=({src,h,x,bottom=-30}:any)=> <Img src={staticFile(src)} style={{position:'absolute',left:x,bottom,height:h,
@@ -36,9 +37,9 @@ const SplitThumb=(p:Props)=> <AbsoluteFill style={{fontFamily:FONT,overflow:'hid
  <div style={{position:'absolute',right:30,top:150,fontSize:34,fontWeight:900,color:'#fff',background:'#4A6FA5',borderRadius:10,padding:'0 14px',whiteSpace:'nowrap'}}>{p.laterLabel}</div>
  <Card src={p.now[0].src} l={p.now[0].label} x={30} y={300} w={200} r={-4}/>
  <Card src={p.now[1].src} l={p.now[1].label} x={250} y={320} w={180} r={3}/>
- <Bubble text={p.nowBubble} x={20} y={225} size={28}/>
+ <Bubble text={p.nowBubble} x={20} y={225} size={28} maxW={560}/>
  <Card src={p.later.src} l={p.later.label} x={1040} y={300} w={210} r={4} sad border="#9DB4D6"/>
- <Bubble text={p.laterBubble} x={1040} y={225} size={28} tail="right" bg="#DCE6F5"/>
+ <Bubble text={p.laterBubble} x={1040} y={225} size={28} tail="right" bg="#DCE6F5" maxW={230}/>
  <Host src={p.host} h={520} x={420}/>
 </AbsoluteFill>;
 
@@ -55,8 +56,8 @@ const SplitCover=(p:Props)=> <AbsoluteFill style={{fontFamily:FONT,overflow:'hid
  <Card src={p.now[1].src} l={p.now[1].label} x={300} y={810} w={200} r={3}/>
  <div style={{position:'absolute',right:60,top:700,fontSize:44,fontWeight:900,color:'#fff',background:'#4A6FA5',borderRadius:12,padding:'0 18px',whiteSpace:'nowrap'}}>{p.laterLabel}</div>
  <Card src={p.later.src} l={p.later.label} x={780} y={790} w={240} r={4} sad border="#9DB4D6"/>
- <Bubble text={p.nowBubble} x={50} y={1240} size={44}/>
- <Bubble text={p.laterBubble} x={760} y={1255} size={44} tail="right" bg="#DCE6F5"/>
+ <Bubble text={p.nowBubble} x={50} y={1240} size={44} maxW={680}/>
+ <Bubble text={p.laterBubble} x={760} y={1255} size={44} tail="right" bg="#DCE6F5" maxW={320}/>
  <Host src={p.host} h={820} x={250} bottom={-60}/>
 </AbsoluteFill>;
 

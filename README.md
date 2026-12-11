@@ -39,8 +39,8 @@ problems for collaborators.
 | [`packages/cohost/cohost-props.mjs`](packages/cohost/cohost-props.mjs) | Checks a split-screen co-host plan: no overlaps, captions inside segments and in order, no Latin letters on screen | ✅ (tested) |
 | [`packages/broll/evidence.mjs`](packages/broll/evidence.mjs) | **Evidence card** check: requires a source record (publisher, title, https link, date checked, supporting text) and validates its fields; it does not fetch or verify the source | ✅ (tested) |
 | [`packages/cohost/cohost-entry.tsx`](packages/cohost/cohost-entry.tsx), [`packages/broll/toon-scenes.tsx`](packages/broll/toon-scenes.tsx) | Split-screen / video-call co-host template; code-drawn cartoon story scenes | 🔜 template source only (needs your own Remotion project) |
-| [`packages/series/reel-cut-plan.mjs`](packages/series/reel-cut-plan.mjs) | **Vertical reel cut planner** (v0.3): splits the host's lines at pauses (never inside a word), alternates 100%/115% framing, crops 9:16 around the face, keeps AI clips whole, maps caption times to reel frames | ✅ Node, tested; `npm run demo:series`; plans only (no FFmpeg cutting) |
-| [`packages/series/listen-pool.mjs`](packages/series/listen-pool.mjs) | **Listening-shot picker** (v0.3): while an AI character talks, picks stretches of the host's silent listening shot where he looks towards that character, exactly as long as the turn | ✅ Node, tested |
+| [`packages/series/reel-cut-plan.mjs`](packages/series/reel-cut-plan.mjs) | **Vertical reel cut planner** (v0.3): splits the host's lines at pauses, never inside a word (a piece edge that falls inside a word is refused), alternates 100%/115% framing, crops 9:16 around the face (source size configurable, default 1920x1080), keeps AI clips whole, maps caption times to reel frames; refuses overlapping cuts and invalid captions or face positions | ✅ Node, tested; `npm run demo:series`; plans only (no FFmpeg cutting) |
+| [`packages/series/listen-pool.mjs`](packages/series/listen-pool.mjs) | **Listening-shot picker** (v0.3): while an AI character talks, picks stretches of the host's silent listening shot where he looks towards that character; the pieces add up to exactly the turn's length in whole frames | ✅ Node, tested |
 | [`packages/series/panel-entry.tsx`](packages/series/panel-entry.tsx), [`reel-entry.tsx`](packages/series/reel-entry.tsx), [`teaser-entry.tsx`](packages/series/teaser-entry.tsx), [`split-thumb-entry.tsx`](packages/series/split-thumb-entry.tsx) | Three-person panel (host + two AI characters, B-roll scenes, fact cards), vertical reel overlay, cold-open teaser, "now vs later" thumbnail + cover (v0.3) | 🔜 template source only (needs your own Remotion project) |
 | [`packages/series/facex.py`](packages/series/facex.py) | Face position at given times (for the reel crop) | 🔜 needs Python with MediaPipe and OpenCV |
 | [`skills/`](skills) | Operating procedures for an AI agent (e.g. Claude Code): captions & reel styles, story B-roll, publish kit | 📄 documentation (paths refer to the original workflow) |
@@ -105,6 +105,11 @@ must never write into.
   of the video generator.
 - The B-roll and thumbnail templates need your own Remotion project; a runnable demo is planned.
 - Requires Node ≥ 20. Tested only on Windows with Node 24.16.0; other versions and platforms are untested.
+- Windows clones made before v0.3 may have CRLF line endings in the demo files (5 co-host tests fail). v0.3 adds
+  `.gitattributes`; in an older clone run `git rm --cached -r . && git reset --hard` once after pulling (this discards
+  local changes), or clone again.
+- The series templates (`packages/series/*.tsx`) render whatever labels they are given: labelling AI characters
+  "(ఏఐ)" and using Telugu script is up to you; `facex.py` assumes landscape footage (portrait frames are rotated).
 - Correction files bind to the RAW speech-recognition tokens (`transcript_raw.json`). The review page and decisions use
   the display transcript (`transcript.json`); the tools map the two by word position and refuse when they do not match.
 - The caption review page embeds short audio excerpts of the real recording. Keep generated review folders private;

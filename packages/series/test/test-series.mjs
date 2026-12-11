@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {splitAtGaps, cropWindow, planReel} from '../reel-cut-plan.mjs';
+import {splitAtGaps, cropWindow, planReel, checkEdges} from '../reel-cut-plan.mjs';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {makeListenPicker} from '../listen-pool.mjs';
 
 // Invented word timings (seconds): three words, a 0.5 s pause, two words.
@@ -20,8 +22,11 @@ test('splits only at pauses longer than the gap, never inside a word', () => {
   assert.ok(s[1].b <= 12.8, 'last piece stays inside the piece end');
 });
 
-test('a smaller gap gives more cuts; no words is an error', () => {
-  assert.ok(splitAtGaps(words, 9.9, 12.8, {gap: 0.05}).length > 2);
+test('a gap smaller than pre + post is refused (cuts would overlap); no words is an error', () => {
+  assert.throws(() => splitAtGaps(words, 9.9, 12.8, {gap: 0.05}), /overlap/);
+  const fine = splitAtGaps(words, 9.9, 12.8, {gap: 0.16});
+  assert.ok(fine.length >= 2);
+  for (let i = 1; i < fine.length; i++) assert.ok(fine[i].a >= fine[i - 1].b, 'no overlap at the smallest allowed gap');
   assert.throws(() => splitAtGaps(words, 20, 21), /no words/);
 });
 
@@ -76,4 +81,52 @@ test('listening picker returns exactly the asked length and moves through the po
   assert.ok(r[0].a >= 20 && r.at(-1).a + r.at(-1).d <= 24 + 1e-9, 'other side uses its own pool');
   assert.throws(() => take(1, 3), /no pool/);
   assert.throws(() => makeListenPicker({1: [[0, 0.1]]}), /too short/);
+});
+
+test('M2: a piece edge inside a word is refused, for split and unsplit pieces', () => {
+  assert.throws(() => splitAtGaps(words, 10.2, 12.8), /start 10.2 falls inside a word/);
+  assert.throws(() => splitAtGaps(words, 9.9, 12.4), /end 12.4 falls inside a word/);
+  assert.throws(() => checkEdges(words, 11.1, 13), /inside a word/);
+  assert.doesNotThrow(() => checkEdges(words, 9.9, 12.8));
+  const h = {X: {a: 10.2, b: 12.8, faceX: 0.5, caps: []}};
+  assert.throws(() => planReel({order: ['X'], host: h, ai: {}, words}), /inside a word/);
+});
+
+test('M3: invalid captions, face positions and zero-frame cuts are refused', () => {
+  const base = {a: 9.9, b: 12.8, split: true, faceX: 0.5};
+  const run = (p, a = ai) => planReel({order: ['X'], host: {X: {...base, ...p}}, ai: a, words});
+  assert.throws(() => run({caps: [[11.0, 10.0, 'x']]}), /ends before it starts/);
+  assert.throws(() => run({caps: [[30, 31, 'x']]}), /outside the segment/);
+  assert.throws(() => run({faceX: NaN}), /faceX/);
+  assert.throws(() => run({faceX: 1.4}), /faceX/);
+  assert.throws(() => planReel({order: ['A1'], host, ai: {A1: {dur: 30, panel: 1, captions: [{text: 'x', at: 0, end: 90}]}}, words}), /after the segment/);
+  assert.throws(() => planReel({order: ['A1'], host, ai: {A1: {dur: 30, panel: 1, captions: [{text: 'x', at: 40, end: 40}]}}, words}), /outside the segment/);
+  assert.throws(() => planReel({order: ['X'], host: {X: {a: 10.0, b: 10.01, faceX: 0.5}}, ai: {}, words: []}), /shorter than one frame/);
+  assert.doesNotThrow(() => run({caps: [[10.0, 11.3, 'ok']]}));
+});
+
+test('L5: crop windows use the given source size', () => {
+  const plan = planReel({order: ['H1'], host, ai, words, src: {w: 3840, h: 2160}});
+  for (const p of plan.parts) assert.ok(p.crop.x + p.crop.w <= 3840 && p.crop.h <= 2160 && p.crop.h > 1080);
+  assert.throws(() => cropWindow(1, 0.5, {srcW: 400, srcH: 1080}), /too narrow/);
+});
+
+test('M4: listening pieces add up to the exact frame count of the turn', () => {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const take = makeListenPicker({L: [[0, 3.3], [5.1, 9.7], [12, 13.9]], R: [[20, 23.45]]});
+  for (let i = 0; i < 3000; i++) {
+    const frames = 10 + Math.floor(rnd() * 400), side = rnd() < 0.5 ? 'L' : 'R';
+    const out = take(frames / 30, side);
+    assert.equal(out.reduce((s, p) => s + p.frames, 0), frames, `trial ${i}`);
+    assert.ok(out.every((p) => p.frames > 0));
+  }
+  assert.throws(() => take(NaN, 'L'), /positive/);
+  assert.throws(() => take(-1, 'L'), /positive/);
+  assert.throws(() => take(0, 'L'), /positive/);
+});
+
+test('demo runs', () => {
+  const demo = fileURLToPath(new URL('../demo.mjs', import.meta.url));
+  const out = execFileSync(process.execPath, [demo]).toString();
+  assert.match(out, /Reel plan: \d+ frames/);
 });

@@ -43,7 +43,8 @@ generator; reword and get the creator's OK for the new line.
 script). Words the speech recognizer was unsure of are listed for the creator's ear, never silently guessed.
 
 **7. Long video.** While an AI character speaks, the host panel shows the silent listening shot; `listen-pool.mjs`
-picks stretches where the host looks towards whoever is speaking (pools you measure once, e.g. from head yaw).
+picks stretches where the host looks towards whoever is speaking (pools you measure once, e.g. from head yaw);
+each piece carries its length in whole frames, and they add up exactly to the turn.
 Every AI character is labelled "(ఏఐ)" on screen; the speaking panel glows.
 
 **8. Teaser.** The reel's hook, 4-5 strong moments, short black beats and 1-2 verified headline flashes, then the
@@ -55,11 +56,14 @@ highpass=f=100,adeclick=w=55:o=75:t=2,afftdn=nr=40:nf=-28:tn=0,anlmdn=s=0.008:p=
 ```
 It suits one room and microphone; make a short A/B listen file again if either changes.
 
-**11. Reel.** `planReel()` splits the host's lines at pauses longer than 0.25 s (never inside a word), alternates
+**11. Reel.** `planReel()` splits the host's lines at pauses longer than 0.25 s (never inside a word: piece edges must fall in silence, or
+the plan is refused), alternates
 100% / 115% framing per cut, keeps one emotional line uncut with a slow push-in, crops 9:16 around the face
 (`facex.py` gives the face position, MediaPipe, offline), keeps AI clips whole and maps caption times to reel frames.
 Try it: `npm run demo:series`. On the real Day 2 data the planner gives the same 2532 frames and the same caption
-timings as the reel that was approved and delivered (checked privately; the recording is not public).
+timings as the reel that was approved and delivered (checked privately; the recording is not public; the module
+is an extraction of the code that built that reel, so this shows the extraction is faithful, not that the method is
+good).
 Cutting/scaling the media with FFmpeg and checking every part's frame count are left to you.
 
 **12. Thumbnail.** No yellow: urgency comes from a split between a warm "now" and a cold "later". Bubbles are lines

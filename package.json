@@ -1,7 +1,7 @@
 {
   "name": "telugu-creator-toolkit",
   "version": "0.3.0",
-  "description": "Telugu creator toolkit: source-bound caption correction, spelling memory, reel motion styles, an AI co-host planning path (line routing, turn insertion, evidence cards) with a runnable synthetic demo, a daily-series vertical reel planner and panel/teaser/thumbnail templates, and B-roll/thumbnail/co-host templates, with human approval gates.",
+  "description": "Telugu creator toolkit: source-bound caption correction, spelling memory, reel motion styles, an AI co-host planning path (line routing, turn insertion, evidence cards) with a runnable synthetic demo, a daily-series vertical reel planner, and Remotion templates (B-roll, thumbnails, co-host, panel, reel, teaser), with human approval gates.",
   "type": "module",
   "license": "MIT",
   "author": "Chadalavada Bapiraju (360 LIFE)",

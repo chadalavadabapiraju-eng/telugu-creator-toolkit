@@ -7,7 +7,7 @@ Some parts use third-party software **at run time**, installed separately by you
 
 | Software | Used by | Licence |
 |---|---|---|
-| [Remotion](https://www.remotion.dev) | `packages/broll`, `packages/publish`, `packages/cohost/cohost-entry.tsx` (templates) | Remotion License — free for individuals and companies of up to 3 people; larger companies need a Remotion Company License. See https://www.remotion.dev/docs/license |
+| [Remotion](https://www.remotion.dev) | `packages/broll`, `packages/publish`, `packages/cohost/cohost-entry.tsx`, `packages/series/*.tsx` (templates) | Remotion License — free for individuals and companies of up to 3 people; larger companies need a Remotion Company License. See https://www.remotion.dev/docs/license |
 | [React](https://react.dev) | Remotion templates | MIT |
 | [MediaPipe](https://github.com/google-ai-edge/mediapipe) | `packages/publish/cutout.py` (person cut-out), `packages/series/facex.py` (face position) | Apache-2.0; its bundled models are distributed with the MediaPipe package under its terms |
 | [OpenCV](https://opencv.org) library | `packages/publish/cutout.py`, `packages/series/facex.py` | Apache-2.0 for OpenCV 4.5 and later (earlier versions: BSD-3-Clause) |

@@ -15,7 +15,7 @@ type Seg={panel:number,clip?:string,from:number,dur:number,audio:boolean,caption
 type Panel={kind:'host'|'clip'|'placeholder',label:string,color:string,base?:string,centerX?:number,note?:string,
  idle?:{src:string,image?:boolean}};
 // overlays: title strip, small tag on the host panel, or a verse card on the host panel.
-type Ov={kind:'title'|'tag'|'card'|'broll',text:string,sub?:string,meaning?:string,scene?:string,labels?:string[],from:number,dur:number};
+type Ov={kind:'title'|'tag'|'card'|'broll',fromYear?:number,text:string,sub?:string,meaning?:string,scene?:string,labels?:string[],from:number,dur:number};
 // B-roll: a code-drawn scene covering the host panel while the host's voice and captions continue.
 const pop=(l:number,at:number)=>Math.max(0,Math.min(1,(l-at)/8));
 const Broll=({o,f,W,H}:{o:Ov,f:number,W:number,H:number})=>{const l=f-o.from,fade=Math.min(1,l/8,(o.dur-l)/8);
@@ -26,11 +26,12 @@ const Broll=({o,f,W,H}:{o:Ov,f:number,W:number,H:number})=>{const l=f-o.from,fad
   <line x1={W*0.22} x2={W*0.22} y1={H*0.1} y2={H*0.78} stroke="#E57373" strokeWidth={4}/>
   {[0,1,2,3].map(i=><g key={i} opacity={pop(l,8+i*14)}>{T(W*0.5,H*(0.19+i*0.14),`${lab[0]??''}: ●●●●●`,40,'#37474F')}{T(W*0.5,H*(0.26+i*0.14),`${lab[1]??''}: ●●●●●`,40,'#37474F')}</g>)}
   <g opacity={pop(l,o.dur*0.55)} transform={`rotate(-10 ${W/2} ${H*0.5})`}><rect x={W*0.2} y={H*0.4} width={W*0.6} height={H*0.17} rx={16} fill="none" stroke="#E53935" strokeWidth={10}/>{T(W*0.5,H*0.52,o.text,84,'#E53935')}</g></g>;}
- if(o.scene==='years'){const yr=Math.min(10,Math.floor(l/(o.dur*0.75)*10));body=<g>
+ if(o.scene==='years'){ // counts up from o.fromYear (default 2016) for 10 years
+ const yr=Math.min(10,Math.floor(l/(o.dur*0.75)*10));body=<g>
   <rect x={W*0.25} y={H*0.14} width={W*0.5} height={H*0.46} rx={20} fill="#FFFFFF" stroke="#90A4AE" strokeWidth={6}/>
   <rect x={W*0.25} y={H*0.14} width={W*0.5} height={H*0.12} rx={20} fill="#E53935"/>
   {[0.35,0.5,0.65].map((x,i)=><rect key={i} x={W*x-8} y={H*0.11} width={16} height={H*0.06} rx={8} fill="#546E7A"/>)}
-  <text x={W/2} y={H*0.5} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={150} fill="#263238">{2016+yr}</text>
+  <text x={W/2} y={H*0.5} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={150} fill="#263238">{(o.fromYear??2016)+yr}</text>
   {T(W/2,H*0.74,o.text,72,AMBER)}
   {T(W/2,H*0.84,`+${yr}`,52,INK,0.8)}</g>;}
  if(o.scene==='hunt'){const icon=(i:number,x:number)=>{const op=pop(l,i*o.dur*0.2),cy=H*0.42;return <g key={i} opacity={op} transform={`translate(${x} ${cy}) scale(${0.6+0.4*op})`}>
@@ -93,7 +94,7 @@ const Panel3=(props:any)=>{
     {o.meaning&&<div style={{marginTop:8,fontWeight:600,fontSize:30,color:INK}}>{o.meaning}</div>}
     {o.sub&&<div style={{marginTop:8,fontWeight:600,fontSize:24,color:'#9fb4c8'}}>{o.sub}</div>}</div>;})}
   {cap&&cur&&<div style={{position:'absolute',left:width*0.06,width:width*0.88,top:BAND+22,textAlign:'center',fontFamily:FONT,textShadow:'0 2px 8px #000c'}}>
-   <div style={{fontWeight:700,fontSize:52,lineHeight:1.3,color:INK}}><span style={{color:panels[cur.panel].color}}>{cur.label??panels[cur.panel].label}: </span>{cap.text}</div>
+   <div style={{fontWeight:700,fontSize:52,lineHeight:1.3,color:INK}}><span style={{color:panels[cur.panel]?.color??AMBER}}>{cur.label??panels[cur.panel]?.label??''}: </span>{cap.text}</div>
    {cap.meaning&&<div style={{marginTop:10,fontWeight:600,fontSize:38,color:AMBER}}>అర్థం: {cap.meaning}</div>}
   </div>}
  </AbsoluteFill>;};

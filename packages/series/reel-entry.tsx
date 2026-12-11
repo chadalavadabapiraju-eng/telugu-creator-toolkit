@@ -18,7 +18,7 @@ const Reel=(props:any)=>{
  return <AbsoluteFill style={{background:NAVY}}>
   <OffthreadVideo src={staticFile(props.base)} style={{width:1080,height:1920}}/>
   {cur&&<div style={{position:'absolute',left:40,top:150,fontFamily:FONT,fontWeight:800,fontSize:46,color:NAVY,
-   background:props.colors[cur.panel],borderRadius:14,padding:'4px 20px'}}>{cur.label??props.labels[cur.panel]}</div>}
+   background:props.colors?.[cur.panel]??AMBER,borderRadius:14,padding:'4px 20px'}}>{cur.label??props.labels?.[cur.panel]??''}</div>}
   {((props.overlays??[]) as Ov[]).filter((o)=>f>=o.from&&f<o.from+o.dur).map((o,k)=>o.kind==='title'
    ?<div key={k} style={{position:'absolute',left:50,width:980,top:o.top??1000,fontFamily:FONT,textAlign:'center',fontWeight:800,fontSize:52,lineHeight:1.32,
      color:INK,background:'rgba(11,28,44,0.85)',border:`3px solid ${AMBER}`,borderRadius:20,padding:'16px 24px'}}>{o.text}</div>
